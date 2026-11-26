@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบบริหารจัดการปัจจัยการผลิต &amp; เอกสารแนบ 4 (กยท.) v9</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --primary: #1b5e20;
+    --primary-light: #2e7d32;
+    --primary-bg: #e8f5e9;
+    --accent: #ef6c00;
+    --danger: #c62828;
+    --info: #0277bd;
+    --border: #d0d7de;
+    --bg: #f4f6f8;
+    --text: #1f2937;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: 'Sarabun', 'TH Sarabun New', 'TH SarabunPSK', Tahoma, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14.5px;
+    line-height: 1.48;
+  }
+
+  /* ===== UI PANEL ===== */
+  .app-header {
+    background: linear-gradient(135deg, #1b5e20, #2e7d32);
+    color: #fff;
+    padding: 15px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  }
+  .app-header h1 { margin: 0; font-size: 19.5px; font-weight: 700; }
+  .app-header .subtitle { font-size: 12.8px; opacity: 0.92; }
+
+  .container {
+    max-width: 1440px;
+    margin: 16px auto;
+    padding: 0 16px 40px;
+  }
+
+  .warning-banner {
+    background: #fffbeb;
+    border: 1.5px solid #f59e0b;
+    border-left: 5px solid #d97706;
+    border-radius: 8px;
+    padding: 11px 16px;
+    margin-bottom: 14px;
+    color: #92400e;
+    font-size: 13.8px;
+    line-height: 1.5;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .warning-banner .warn-icon { font-size: 18px; line-height: 1.3; flex-shrink: 0; }
+  .warning-banner strong { color: #78350f; }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .card-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--primary);
+    margin: 0 0 12px 0;
+    padding-bottom: 7px;
+    border-bottom: 2px solid var(--primary-bg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .upload-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 820px) { .upload-grid { grid-template-columns: 1fr; } }
+
+  .dropzone {
+    border: 2px dashed #66bb6a;
+    background: #f9fdf9;
+    border-radius: 10px;
+    padding: 18px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .dropzone.org-zone { border-color: #29b6f6; background: #f5fbff; }
+  .dropzone:hover, .dropzone.dragover { background: var(--primary-bg); border-color: var(--primary); }
+  .dropzone.org-zone:hover, .dropzone.org-zone.dragover { background: #e1f5fe; border-color: var(--info); }
+  .dropzone input[type="file"] { display: none; }
+  .dropzone .big-text { font-size: 15px; font-weight: 700; color: var(--primary); }
+  .dropzone.org-zone .big-text { color: var(--info); }
+  .dropzone .small-text { font-size: 12.5px; color: #555; margin-top: 4px; }
+
+  .file-status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .factor-boxes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 1080px) { .factor-boxes { grid-template-columns: 1fr; } }
+
+  .f-box {
+    border: 1.5px solid #e2e8f0;
+    border-radius: 9px;
+    padding: 12px 14px;
+    background: #fafafa;
+  }
+  .f-box.chem { border-top: 4px solid #1b5e20; }
+  .f-box.bio  { border-top: 4px solid #0277bd; }
+  .f-box.org  { border-top: 4px solid #ef6c00; }
+  .f-box-title {
+    font-weight: 700;
+    font-size: 14.5px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .sub-section {
+    background: #fff;
+    border: 1px solid #dbeafe;
+    border-radius: 7px;
+    padding: 8px 10px;
+    margin-top: 8px;
+  }
+  .sub-section-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #0369a1;
+    margin-bottom: 6px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px 12px;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 12px; }
+  .grid-3-tight { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+
+  .field { display: flex; flex-direction: column; gap: 3px; }
+  .field label { font-size: 12.5px; font-weight: 600; color: #374151; }
+  .field input, .field select {
+    padding: 6px 9px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13.5px;
+    background: #fff;
+    width: 100%;
+  }
+  .field input:focus, .field select:focus {
+    outline: none;
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 2px rgba(46,125,50,0.15);
+  }
+
+  .date-split {
+    display: grid;
+    grid-template-columns: 58px 1fr 72px;
+    gap: 5px;
+  }
+
+  .tip-note {
+    font-size: 12px;
+    color: #475569;
+    background: #f1f5f9;
+    padding: 6px 9px;
+    border-radius: 6px;
+    margin-top: 8px;
+    line-height: 1.4;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .toolbar-left, .toolbar-right {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    align-items: center;
+  }
+
+  .btn {
+    padding: 7px 13px;
+    border: none;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: #144a18; }
+  .btn-secondary { background: var(--info); color: #fff; }
+  .btn-secondary:hover { background: #01579b; }
+  .btn-outline { background: #fff; color: #374151; border: 1px solid #cbd5e1; }
+  .btn-outline:hover { background: #f3f4f6; }
+  .btn-danger-outline { background: #fff; color: #c62828; border: 1px solid #fca5a5; }
+  .btn-danger-outline:hover { background: #fef2f2; }
+  .btn-sm { padding: 4px 10px; font-size: 12.2px; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* ===== TRACKER DASHBOARD ===== */
+  .tracker-panel {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  @media (max-width: 960px) { .tracker-panel { grid-template-columns: 1fr; } }
+
+  .tracker-card {
+    border-radius: 9px;
+    padding: 11px 14px;
+    border: 1.5px solid #e2e8f0;
+    background: #f8fafc;
+  }
+  .tracker-card.paid { background: #ecfdf5; border-color: #6ee7b7; }
+  .tracker-card.remain { background: #fff7ed; border-color: #fdba74; }
+  .tracker-card .tc-head {
+    font-size: 12.8px;
+    font-weight: 700;
+    color: #475569;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+  .tracker-card.paid .tc-head { color: #065f46; }
+  .tracker-card.remain .tc-head { color: #9a3412; }
+  .tracker-card .tc-main { font-size: 19px; font-weight: 700; color: #0f172a; }
+  .tracker-card.paid .tc-main { color: #047857; }
+  .tracker-card.remain .tc-main { color: #c2410c; }
+  .tracker-card .tc-sub { font-size: 12.2px; color: #334155; margin-top: 4px; line-height: 1.45; }
+
+  .progress-wrap { background: #e2e8f0; height: 9px; border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
+  .progress-bar { height: 100%; background: linear-gradient(90deg, #16a34a, #2e7d32); width: 0%; transition: width 0.25s ease; }
+
+  .summary-mini {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 7px 12px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    max-height: 450px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  table.data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.data-table thead th {
+    position: sticky;
+    top: 0;
+    background: #1b5e20;
+    color: #fff;
+    padding: 7px 6px;
+    text-align: center;
+    white-space: nowrap;
+    z-index: 2;
+  }
+  table.data-table tbody td { padding: 5px 6px; border-bottom: 1px solid #e5e7eb; vertical-align: middle; }
+  table.data-table tbody tr:hover { background: #f1f8e9; }
+  table.data-table tbody tr.paid-row { background: #ecfdf5; }
+  table.data-table tbody tr.paid-row td { color: #065f46; }
+  table.data-table tbody tr.zero-row { background: #fff8e1; }
+
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .center { text-align: center; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .badge-ok { background: #dcfce7; color: #166534; }
+  .badge-paid { background: #059669; color: #fff; }
+  .badge-warn { background: #ffedd5; color: #9a3412; }
+  .badge-zero { background: #fee2e2; color: #991b1b; }
+
+  .paid-chk { width: 16px; height: 16px; accent-color: #059669; cursor: pointer; }
+  .inline-checks { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12.8px; align-items: center; }
+  .inline-checks label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; font-weight: 600; }
+  .hidden { display: none !important; }
+
+  /* ===== PRINT AREA (เอกสารแนบ ๔ — 1 หน้า A4 ต่อ 1 ฉบับ) ===== */
+  #printArea { display: none; }
+
+  .doc-page {
+    width: 210mm;
+    height: 296mm;
+    padding: 7mm 12mm 6mm 14mm;
+    background: #fff;
+    color: #000;
+    font-family: 'TH SarabunPSK', 'TH Sarabun New', 'Sarabun', sans-serif;
+    font-size: 13pt;
+    line-height: 1.24;
+    position: relative;
+    page-break-after: always;
+    break-after: page;
+    overflow: hidden;
+  }
+  .doc-page:last-child { page-break-after: auto; break-after: auto; }
+
+  .doc-header-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2px; }
+  .copy-tag { border: 1.4px solid #000; padding: 1px 10px; font-weight: 700; font-size: 12pt; border-radius: 3px; }
+  .copy-tag.orig { background: #f1f5f9; }
+  .doc-top-right { text-align: right; font-weight: 700; font-size: 12.5pt; line-height: 1.2; }
+  .doc-top-right .reg-no { font-weight: 400; font-size: 12pt; }
+
+  .doc-title { text-align: center; font-weight: 700; font-size: 14.5pt; line-height: 1.2; }
+  .doc-subtitle { text-align: center; font-weight: 700; font-size: 13pt; margin-bottom: 5px; }
+
+  .dot-val {
+    display: inline-block;
+    border-bottom: 1px dotted #000;
+    padding: 0 4px;
+    min-width: 34px;
+    text-align: center;
+    font-weight: 600;
+    line-height: 1.15;
+  }
+  .dot-val.wide { min-width: 150px; }
+  .dot-val.med { min-width: 88px; }
+  .dot-val.sm { min-width: 42px; }
+  .indent { text-indent: 1.1cm; }
+
+  .cb {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border: 1.1px solid #000;
+    text-align: center;
+    line-height: 10px;
+    font-size: 10.5px;
+    font-weight: 700;
+    margin: 0 2px;
+    vertical-align: middle;
+  }
+  .item-row { margin: 3px 0 1px 10px; }
+  .item-sub { margin: 0 0 3px 30px; font-size: 12.2pt; }
+
+  .sig-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 8px;
+    text-align: center;
+    font-size: 12.2pt;
+    line-height: 1.25;
+  }
+  .sig-line { margin-bottom: 1px; }
+
+  .form-box { border: 1px solid #000; padding: 5px 10px; margin-top: 6px; }
+  .form-box + .form-box { margin-top: -1px; }
+
+  .footer-note {
+    margin-top: 6px;
+    font-size: 11.8pt;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* Preview modal */
+  .preview-bar {
+    background: #1e293b;
+    color: #fff;
+    padding: 10px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .preview-wrapper { background: #64748b; padding: 20px; }
+  .preview-wrapper .doc-page { margin: 0 auto 18px auto; box-shadow: 0 4px 16px rgba(0,0,0,0.3); }
+
+  @media print {
+    body { background: #fff; }
+    .no-print { display: none !important; }
+    #printArea { display: block !important; }
+    .preview-wrapper { background: #fff; padding: 0; }
+    .preview-wrapper .doc-page { margin: 0; box-shadow: none; }
+    @page { size: A4 portrait; margin: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="no-print">
+  <div class="app-header">
+    <div>
+      <h1>ระบบบริหารจัดการปัจจัยการผลิต &amp; เอกสารแนบ 4 (กยท.) v9</h1>
+      <div class="subtitle">นำเข้าได้อิสระ (เคมีอย่างเดียว / อินทรีย์อย่างเดียว / ทั้ง 2 ไฟล์) • รองรับน้ำหมัก 1 หรือ 2 ชนิด • เอกสารแนบ ๔ (1 หน้า A4 × 3 ฉบับ)</div>
+    </div>
+    <div style="font-size:12.5px; text-align:right; opacity:0.92;">
+      เวอร์ชัน 9.0 (พร้อมขึ้นเว็บถาวร)<br>
+      <span id="saveIndicator">ระบบบันทึกสถานะเช็คลิสต์อัตโนมัติในเบราว์เซอร์</span>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- WARNING DISCLAIMER BANNER -->
+    <div class="warning-banner" role="alert">
+      <div class="warn-icon">⚠️</div>
+      <div>
+        <strong>หมายเหตุสำคัญ:</strong> เครื่องมือนี้จัดทำขึ้นเพื่อช่วยอำนวยความสะดวกในการคำนวณและจัดพิมพ์เอกสารเท่านั้น
+        <strong>กรุณาตรวจสอบความถูกต้องของข้อมูลทุกครั้ง</strong> (รายชื่อเกษตรกร เลขอนุมัติ เนื้อที่ สูตร/ราคาปัจจัยการผลิต ปริมาณกระสอบ/แกลลอน ยอดเงิน และรหัสบัญชี)
+        เทียบกับข้อมูลจากระบบหลังบ้าน กยท. และหลักเกณฑ์ที่เกี่ยวข้อง ก่อนนำไปใช้สั่งจ่ายปุ๋ยและเบิกจ่ายเงินจริง
+      </div>
+    </div>
+
+    <!-- STEP 1: FLEXIBLE DUAL FILE UPLOAD -->
+    <div class="card">
+      <div class="card-title">
+        <span>1. นำเข้าไฟล์ Excel จากระบบหลังบ้าน (เลือกแนบไฟล์เคมีอย่างเดียว, อินทรีย์อย่างเดียว หรือทั้ง 2 ไฟล์พร้อมกันได้)</span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" id="btnExportState">สำรองเช็คลิสต์ (.json)</button>
+          <button class="btn btn-outline btn-sm" id="btnImportState">โหลดเช็คลิสต์ (.json)</button>
+          <input type="file" id="importStateInput" accept=".json" class="hidden">
+        </div>
+      </div>
+
+      <div class="upload-grid">
+        <div>
+          <div class="dropzone" id="chemDropzone">
+            <input type="file" id="chemFileInput" accept=".xlsx,.xls">
+            <div class="big-text">ไฟล์ที่ 1: ข้อมูลปุ๋ยเคมี (ไม่บังคับ)</div>
+            <div class="small-text">เช่น f_mon_paid_group3.xlsx หรือ เคมียาง.xlsx<br>โยนไฟล์นี้ไฟล์เดียวได้ หากต้องการคำนวณเฉพาะปุ๋ยเคมี</div>
+          </div>
+          <div id="chemStatusBar" class="file-status-bar hidden">
+            <span id="chemBadge" class="badge badge-ok"></span>
+            <button class="btn btn-danger-outline btn-sm" id="btnClearChem">ล้างไฟล์เคมี</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="dropzone org-zone" id="orgDropzone">
+            <input type="file" id="orgFileInput" accept=".xlsx,.xls">
+            <div class="big-text">ไฟล์ที่ 2: ข้อมูลปุ๋ยอินทรีย์ / น้ำหมักฯ (ไม่บังคับ)</div>
+            <div class="small-text">โยนไฟล์นี้ไฟล์เดียวได้ หากต้องการคำนวณเฉพาะปุ๋ยอินทรีย์/น้ำหมักฯ<br>หรือโยนคู่กับไฟล์ที่ 1 เพื่อจับคู่ด้วยเลขอนุมัติอัตโนมัติ</div>
+          </div>
+          <div id="orgStatusBar" class="file-status-bar hidden">
+            <span id="orgBadge" class="badge badge-ok"></span>
+            <button class="btn btn-danger-outline btn-sm" id="btnClearOrg">ล้างไฟล์อินทรีย์</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2: 3-FACTOR CALCULATION SETTINGS -->
+    <div class="card">
+      <div class="card-title">
+        <span>2. ตั้งค่าการคำนวณปัจจัยการผลิต (ปุ๋ยเคมี / น้ำหมักฯ / ปุ๋ยอินทรีย์)</span>
+      </div>
+
+      <div class="factor-boxes">
+        <!-- BOX 1: CHEMICAL -->
+        <div class="f-box chem">
+          <div class="f-box-title" style="color:#1b5e20;">
+            <span>1) ปุ๋ยเคมี</span>
+            <label style="font-size:12.5px; font-weight:600;"><input type="checkbox" id="enableChem" checked> เปิดใช้งาน</label>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>สูตรปุ๋ยเคมี</label>
+              <input type="text" id="chemFormula" value="25-8-18">
+            </div>
+            <div class="field">
+              <label>น้ำหนัก/กระสอบ (กก.)</label>
+              <input type="number" id="chemPackKg" value="50" min="1" step="1">
+            </div>
+            <div class="field">
+              <label>ราคาต่อ กก. (บาท)</label>
+              <input type="number" id="chemPriceKg" value="21.70" min="0" step="0.01">
+            </div>
+            <div class="field">
+              <label>ราคาต่อกระสอบ (บาท)</label>
+              <input type="number" id="chemPricePack" value="1085.00" min="0" step="0.01">
+            </div>
+          </div>
+        </div>
+
+        <!-- BOX 2: BIO-FERMENT (SUPPORTS FISH, MILK, OR BOTH — NO ACC CODE INPUT) -->
+        <div class="f-box bio">
+          <div class="f-box-title" style="color:#0277bd;">
+            <span>2) น้ำหมักฯ (หักจากวงเงินอินทรีย์ก่อน)</span>
+            <label style="font-size:12.5px; font-weight:600;"><input type="checkbox" id="enableBio" checked> เปิดใช้งาน</label>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>รูปแบบการจ่ายน้ำหมัก</label>
+              <select id="bioMode">
+                <option value="fish" selected>น้ำหมักปลาหมอคางดำ</option>
+                <option value="milk">น้ำหมักน้ำนมดิบ</option>
+                <option value="both">จ่ายทั้ง 2 ชนิด (ปลาหมอฯ + น้ำนมดิบ)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>วิธีปัดเศษแกลลอน</label>
+              <select id="bioRoundMode">
+                <option value="ceil_cap" selected>ปัดขึ้นไม่น้อยกว่าเกณฑ์ (ไม่เกินวงเงิน)</option>
+                <option value="ceil_strict">ปัดขึ้นตามไร่ (ไม่น้อยกว่าเกณฑ์เสมอ)</option>
+                <option value="floor">ปัดลงเต็มแกลลอน</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Fish Bio Settings -->
+          <div class="sub-section" id="fishBioBox">
+            <div class="sub-section-title">น้ำหมักปลาหมอคางดำ</div>
+            <div class="grid-3-tight">
+              <div class="field">
+                <label>ลิตร/ไร่</label>
+                <input type="number" id="fishLiterPerRai" value="1" min="0.5" step="0.5">
+              </div>
+              <div class="field">
+                <label>ลิตร/แกลลอน</label>
+                <input type="number" id="fishPackLiter" value="5" min="1" step="1">
+              </div>
+              <div class="field">
+                <label>บาท/ลิตร</label>
+                <input type="number" id="fishPriceLiter" value="100" min="0" step="1">
+              </div>
+            </div>
+          </div>
+
+          <!-- Milk Bio Settings -->
+          <div class="sub-section hidden" id="milkBioBox">
+            <div class="sub-section-title">น้ำหมักน้ำนมดิบ</div>
+            <div class="grid-3-tight">
+              <div class="field">
+                <label>ลิตร/ไร่</label>
+                <input type="number" id="milkLiterPerRai" value="1" min="0.5" step="0.5">
+              </div>
+              <div class="field">
+                <label>ลิตร/แกลลอน</label>
+                <input type="number" id="milkPackLiter" value="5" min="1" step="1">
+              </div>
+              <div class="field">
+                <label>บาท/ลิตร</label>
+                <input type="number" id="milkPriceLiter" value="100" min="0" step="1">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOX 3: ORGANIC (NO RATE PER RAI — USES UPLOADED ORGANIC FILE BUDGET DIRECTLY) -->
+        <div class="f-box org">
+          <div class="f-box-title" style="color:#c2410c;">
+            <span>3) ปุ๋ยอินทรีย์ (ใช้เงินส่วนที่เหลือจากไฟล์อินทรีย์)</span>
+            <label style="font-size:12.5px; font-weight:600;"><input type="checkbox" id="enableOrg" checked> เปิดใช้งาน</label>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>ขนาดบรรจุ (กก./กระสอบ)</label>
+              <select id="orgPackKg">
+                <option value="50" selected>50 กก./กระสอบ</option>
+                <option value="25">25 กก./กระสอบ</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>ราคาปุ๋ยอินทรีย์ (บาท/กก.)</label>
+              <input type="number" id="orgPriceKg" value="6.00" min="0" step="0.10">
+            </div>
+            <div class="field">
+              <label>ป้ายชื่อในฟอร์ม</label>
+              <select id="orgLabel">
+                <option value="ปุ๋ยอินทรีย์">ปุ๋ยอินทรีย์</option>
+                <option value="ปุ๋ยอินทรีย์ (ชนิดเม็ด)">ปุ๋ยอินทรีย์ (ชนิดเม็ด)</option>
+                <option value="ปุ๋ยอินทรีย์ (ชนิดผง)">ปุ๋ยอินทรีย์ (ชนิดผง)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>ราคาต่อกระสอบอินทรีย์</label>
+              <input type="number" id="orgPricePack" value="300.00" readonly style="background:#f1f5f9;">
+            </div>
+          </div>
+          <div class="tip-note">
+            วงเงินปุ๋ยอินทรีย์จะดึงจาก <strong>ไฟล์ที่ 2 (ข้อมูลปุ๋ยอินทรีย์)</strong> ตามรหัสที่ระบบหลังบ้านคำนวณมาให้โดยตรง
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3: DOCUMENT SETTINGS -->
+    <div class="card">
+      <div class="card-title">
+        <span>3. ตั้งค่าหัวเอกสารแนบ 4 (1 หน้า A4) และผู้ประกอบการ</span>
+      </div>
+      <div class="grid">
+        <div class="field">
+          <label>กยท.จังหวัด / สาขา</label>
+          <input type="text" id="branchName" value="" placeholder="พิมพ์ชื่อจังหวัด/สาขา">
+        </div>
+        <div class="field">
+          <label>ประเภทการปลูกแทน (เว้นว่างได้)</label>
+          <input type="text" id="replantType" list="replantTypeList" value="" placeholder="เช่น ยางพันธุ์ดี / ไม้ยืนต้น">
+          <datalist id="replantTypeList">
+            <option value="ยางพันธุ์ดี">
+            <option value="ไม้ยืนต้นที่มีความสำคัญทางเศรษฐกิจ">
+            <option value="แบบผสมผสาน">
+          </datalist>
+        </div>
+        <div class="field">
+          <label>รอบการจ่ายปุ๋ย</label>
+          <select id="season">
+            <option value="early" selected>รอบต้นฤดูฝน</option>
+            <option value="late">รอบปลายฤดูฝน</option>
+            <option value="none">ไม่ติ๊ก (เว้นไว้ติ๊กเอง)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>ประจำปี พ.ศ.</label>
+          <input type="text" id="fiscalYear" value="2569" placeholder="เช่น 2569">
+        </div>
+        <div class="field">
+          <label>คำนำหน้าเลขที่เอกสารรับ</label>
+          <input type="text" id="docPrefix" value="2/" placeholder="เช่น 2/ หรือ 01/">
+        </div>
+        <div class="field">
+          <label>เลขที่เริ่มต้น (รัน +1)</label>
+          <input type="number" id="startDocNo" value="1">
+        </div>
+        <div class="field">
+          <label>จำนวนชุดพิมพ์ต่อ 1 ราย</label>
+          <select id="copiesPerFarmer">
+            <option value="3" selected>3 ฉบับ (ต้นฉบับ + สำเนา 2 ฉบับ)</option>
+            <option value="2">2 ฉบับ (ต้นฉบับ + สำเนา 1 ฉบับ)</option>
+            <option value="1">1 ฉบับ (เฉพาะต้นฉบับ)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>รหัสพนักงาน นวส./พสย.</label>
+          <input type="text" id="staffCode" value="" placeholder="เช่น 3711">
+        </div>
+        <div class="field">
+          <label>วันที่สั่งจ่าย</label>
+          <input type="text" id="issueDate" value="" placeholder="เว้นว่างให้เขียนเองได้">
+        </div>
+        <div class="field">
+          <label>กำหนดนัดรับปัจจัยการผลิต</label>
+          <input type="text" id="pickupDate" value="" placeholder="เว้นว่างให้เขียนเองได้">
+        </div>
+        <div class="field" style="grid-column: span 2;">
+          <label>วันที่รับปุ๋ยจริง (ลงในช่อง "เรียบร้อยแล้ว ในวันที่... เดือน... พ.ศ. ...")</label>
+          <div class="date-split">
+            <input type="text" id="recDay" value="" placeholder="วัน">
+            <input type="text" id="recMonth" value="" placeholder="เดือน (เช่น กรกฎาคม)">
+            <input type="text" id="recYear" value="" placeholder="พ.ศ.">
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-top:10px;">
+        <div class="field">
+          <label>ชื่อสถาบันเกษตรกร / กลุ่ม / ผู้ประกอบการ</label>
+          <input type="text" id="supplierName" value="" placeholder="เช่น สหกรณ์กองทุนสวนยาง...">
+        </div>
+        <div class="field">
+          <label>เลขทะเบียนสถาบันเกษตรกร</label>
+          <input type="text" id="supplierCode" value="" placeholder="เช่น 37-9206-3-00005">
+        </div>
+        <div class="field">
+          <label>ชื่อผู้จ่ายปัจจัยฯ / ผู้รับโอนสิทธิ (ประธาน/ผู้จัดการ)</label>
+          <input type="text" id="chairmanName" value="" placeholder="เช่น นาย...">
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 4: CHECKLIST, REMAINING TRACKER & TABLE -->
+    <div class="card">
+      <div class="card-title">
+        <span>4. เช็คลิสต์การจ่ายปุ๋ย สรุปยอดคงเหลือ และสั่งพิมพ์เอกสารแนบ 4</span>
+      </div>
+
+      <div class="tracker-panel">
+        <div class="tracker-card">
+          <div class="tc-head">
+            <span>ยอดเป้าหมายทั้งหมด (ในกลุ่มที่เลือก)</span>
+            <span id="tcTotalCount">0 ราย</span>
+          </div>
+          <div class="tc-main" id="tcTotalMoney">0.00 บาท</div>
+          <div class="tc-sub" id="tcTotalDetail">เคมี: 0 กส. | อินทรีย์: 0 กส. | น้ำหมัก: 0 แกลลอน</div>
+        </div>
+
+        <div class="tracker-card paid">
+          <div class="tc-head">
+            <span>✓ จ่ายปัจจัยไปแล้ว</span>
+            <span id="tcPaidCount">0 ราย (0%)</span>
+          </div>
+          <div class="tc-main" id="tcPaidMoney">0.00 บาท</div>
+          <div class="tc-sub" id="tcPaidDetail">เคมี: 0 กส. | อินทรีย์: 0 กส. | น้ำหมัก: 0 แกลลอน</div>
+        </div>
+
+        <div class="tracker-card remain">
+          <div class="tc-head">
+            <span>⏳ คงเหลือที่ยังไม่ได้จ่าย</span>
+            <span id="tcRemainCount">0 ราย</span>
+          </div>
+          <div class="tc-main" id="tcRemainMoney">0.00 บาท</div>
+          <div class="tc-sub" id="tcRemainDetail">เคมี: 0 กส. | อินทรีย์: 0 กส. | น้ำหมัก: 0 แกลลอน</div>
+        </div>
+      </div>
+
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+      <div class="summary-mini">
+        <div>
+          <strong>พร้อมพิมพ์เอกสารแนบ 4:</strong> <span id="sumPrintable" style="color:var(--primary); font-weight:700;">0 ราย</span>
+          (<span id="sumTotalPages">0 แผ่น A4</span>)
+          &nbsp;|&nbsp;
+          <span style="color:#64748b; font-size:12.5px;">*ช่อง <strong>แจ้งจ่ายเพิ่มเคมี</strong> ใช้แจ้งเกษตรกรรายบุคคลเท่านั้น (ไม่นำมาคิดรวมยอด)</span>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" id="btnMarkGroupPaid" disabled>✓ ติ๊ก "จ่ายแล้ว" ทั้งหน้านี้</button>
+          <button class="btn btn-outline btn-sm" id="btnUnmarkGroupPaid" disabled>✕ ยกเลิก "จ่ายแล้ว" ทั้งหน้านี้</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <select id="groupFilter" style="padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px; font-family:inherit; font-size:13.5px; min-width:200px;">
+            <option value="__ALL__">-- ทุกกลุ่มตรวจสวน --</option>
+          </select>
+
+          <select id="paidFilter" style="padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px; font-family:inherit; font-size:13.5px;">
+            <option value="all">สถานะ: แสดงทั้งหมด</option>
+            <option value="unpaid">เฉพาะ "ยังไม่จ่าย"</option>
+            <option value="paid">เฉพาะ "จ่ายแล้ว"</option>
+          </select>
+
+          <input type="text" id="searchBox" placeholder="ค้นหาชื่อ / เลขอนุมัติ..." style="padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px; font-family:inherit; font-size:13.5px; width:165px;">
+
+          <div class="inline-checks">
+            <label><input type="checkbox" id="stripPhone"> ตัดเบอร์โทร</label>
+            <label><input type="checkbox" id="hideZeroPrint" checked> ไม่พิมพ์รายที่รวม 0 บาท</label>
+          </div>
+        </div>
+
+        <div class="toolbar-right">
+          <button class="btn btn-outline" id="btnExportExcel" disabled>ส่งออกสรุป (.xlsx)</button>
+          <button class="btn btn-secondary" id="btnPreview" disabled>ดูตัวอย่างเอกสารแนบ 4</button>
+          <button class="btn btn-primary" id="btnPrint" disabled>พิมพ์ / Save PDF ทั้งชุด</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>พิมพ์<br><input type="checkbox" id="checkAllPrint" checked></th>
+              <th style="background:#065f46;">จ่ายแล้ว</th>
+              <th>เลขที่</th>
+              <th>กลุ่มตรวจสวน</th>
+              <th>เลขอนุมัติ</th>
+              <th>ชื่อเจ้าของสวน</th>
+              <th>ไร่</th>
+              <th>งวด</th>
+              <th style="background:#1b5e20;">เคมี (กส./บาท)</th>
+              <th style="background:#0277bd;">น้ำหมัก (แกลลอน/บาท)</th>
+              <th style="background:#c2410c;">อินทรีย์ (กส./บาท)</th>
+              <th style="background:#334155;">รวมทั้งหมด (บาท)</th>
+              <th style="background:#e65100;" title="ยอดแจ้งให้เกษตรกรทราบเท่านั้น (ไม่นำมาคิดรวมยอด)">แจ้งจ่ายเพิ่มเคมี (+1 กส.)<br><span style="font-weight:400; font-size:10.5px;">(ไม่รวมยอด)</span></th>
+              <th>สถานะ</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr><td colspan="14" class="center" style="padding:30px; color:#64748b;">กรุณานำเข้าไฟล์ Excel ปุ๋ยเคมี หรือปุ๋ยอินทรีย์ (อย่างใดอย่างหนึ่ง หรือทั้ง 2 ไฟล์) ด้านบนเพื่อเริ่มคำนวณ</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PREVIEW MODAL -->
+<div id="previewModal" class="hidden">
+  <div class="preview-bar no-print">
+    <div>
+      <strong>ตัวอย่างเอกสารแนบ 4 (1 หน้า A4 ต่อ 1 ฉบับ)</strong> — <span id="previewCountText">0 ราย</span>
+      <div style="font-size:12px; color:#fde68a; margin-top:2px;">⚠️ โปรดตรวจสอบความถูกต้องของตัวเลข รายชื่อ และรหัสบัญชีทุกครั้งก่อนสั่งพิมพ์นำไปจ่ายจริง</div>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-primary" onclick="window.print()">สั่งพิมพ์ / Save as PDF</button>
+      <button class="btn btn-outline" id="btnClosePreview">ปิดหน้าต่างตัวอย่าง</button>
+    </div>
+  </div>
+  <div class="preview-wrapper" id="previewContainer"></div>
+</div>
+
+<div id="printArea"></div>
+
+<script>
+// ===== GLOBAL STATE =====
+const STORAGE_KEY = 'raot_form4_paid_tracker_v9';
+let chemRows = [];
+let orgRows  = [];
+let mergedBaseRows = [];
+let allCalculatedInGroup = [];
+let visibleRows = [];
+let selectedPrintIds = new Set();
+let paidMap = loadPaidMap();
+
+function loadPaidMap() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+  catch (e) { return {}; }
+}
+function savePaidMap() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(paidMap));
+    const now = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    document.getElementById('saveIndicator').textContent = `บันทึกสถานะล่าสุดเมื่อ ${now} น.`;
+  } catch (e) {}
+}
+
+function normalizeApproveNo(val) {
+  return String(val || '').replace(/[^0-9]/g, '').trim();
+}
+function getRowKey(r) {
+  return `${r.approveKey}|${r.period}|${r.chemAccCode || r.orgAccCode}`;
+}
+
+// ===== THAI BAHT TEXT =====
+function thaiBahtText(amount) {
+  if (isNaN(amount) || amount === null) return '-';
+  const num = Math.round(Number(amount) * 100) / 100;
+  if (num === 0) return 'ศูนย์บาทถ้วน';
+  const digits = ['ศูนย์', 'หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า'];
+  const places = ['', 'สิบ', 'ร้อย', 'พัน', 'หมื่น', 'แสน', 'ล้าน'];
+  function readInt(str) {
+    let result = '';
+    const len = str.length;
+    for (let i = 0; i < len; i++) {
+      const d = parseInt(str[i], 10);
+      const pos = len - i - 1;
+      if (pos >= 6) {
+        return readInt(str.slice(0, len - 6)) + 'ล้าน' + readInt(str.slice(len - 6).replace(/^0+/, ''));
+      }
+      if (d === 0) continue;
+      if (pos === 1 && d === 1) result += 'สิบ';
+      else if (pos === 1 && d === 2) result += 'ยี่สิบ';
+      else if (pos === 0 && d === 1 && len > 1) result += 'เอ็ด';
+      else result += digits[d] + places[pos];
+    }
+    return result;
+  }
+  const [intPart, decPart] = num.toFixed(2).split('.');
+  const intVal = parseInt(intPart, 10), decVal = parseInt(decPart, 10);
+  let text = intVal > 0 ? readInt(String(intVal)) + 'บาท' : '';
+  text += decVal === 0 ? 'ถ้วน' : readInt(String(decVal)) + 'สตางค์';
+  return text;
+}
+
+function fmtNum(n, dec = 2) {
+  if (isNaN(n)) return '0';
+  return Number(n).toLocaleString('th-TH', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+}
+function fmtInt(n) {
+  if (isNaN(n)) return '0';
+  return Math.round(Number(n)).toLocaleString('th-TH');
+}
+function escapeHtml(str) {
+  return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function cleanFarmerName(rawName) {
+  let s = String(rawName || '').trim();
+  if (document.getElementById('stripPhone').checked) {
+    s = s.replace(/\s*\([0-9\-\s]{8,15}\)/g, '');
+  }
+  return s.replace(/\s+/g, ' ').trim();
+}
+
+// ===== SYNC PRICES & BIO MODE UI =====
+function syncChemPackFromKg() {
+  const kg = parseFloat(document.getElementById('chemPackKg').value) || 50;
+  const p = parseFloat(document.getElementById('chemPriceKg').value) || 0;
+  document.getElementById('chemPricePack').value = (kg * p).toFixed(2);
+}
+function syncChemKgFromPack() {
+  const kg = parseFloat(document.getElementById('chemPackKg').value) || 50;
+  const pp = parseFloat(document.getElementById('chemPricePack').value) || 0;
+  if (kg > 0) document.getElementById('chemPriceKg').value = (pp / kg).toFixed(2);
+}
+function syncOrgPackPrice() {
+  const kg = parseFloat(document.getElementById('orgPackKg').value) || 50;
+  const p = parseFloat(document.getElementById('orgPriceKg').value) || 0;
+  document.getElementById('orgPricePack').value = (kg * p).toFixed(2);
+}
+function updateBioModeUI() {
+  const mode = document.getElementById('bioMode').value;
+  document.getElementById('fishBioBox').classList.toggle('hidden', mode === 'milk');
+  document.getElementById('milkBioBox').classList.toggle('hidden', mode === 'fish');
+}
+
+// ===== GENERIC EXCEL PARSER (WORKS FOR BOTH CHEMICAL & ORGANIC FILES) =====
+function parseBackendAOA(aoa) {
+  let headerIdx = -1;
+  for (let i = 0; i < Math.min(15, aoa.length); i++) {
+    const s = aoa[i].map(c => String(c || '')).join('|');
+    if (s.includes('เลขอนุมัติ')) { headerIdx = i; break; }
+  }
+  if (headerIdx === -1) return null;
+
+  let dataStart = headerIdx + 1;
+  if (dataStart < aoa.length) {
+    const nextStr = aoa[dataStart].map(c => String(c || '')).join('|');
+    if (nextStr.includes('(ไร่)') || nextStr.includes('จำนวนเงิน (บาท)')) dataStart++;
+  }
+
+  const h1 = aoa[headerIdx].map(c => String(c || '').trim());
+  const h2 = (dataStart > headerIdx + 1) ? aoa[headerIdx + 1].map(c => String(c || '').trim()) : [];
+
+  const findCol = (keywords) => {
+    for (let c = 0; c < Math.max(h1.length, h2.length); c++) {
+      const h = (h1[c] || '') + ' ' + (h2[c] || '');
+      if (keywords.some(k => h.includes(k))) return c;
+    }
+    return -1;
+  };
+
+  const colGroup   = findCol(['ชื่อกลุ่มตรวจสวน', 'ชื่อกลุ่ม']);
+  const colStaff   = findCol(['ชื่อ พสย', 'นวส']);
+  const colApprove = findCol(['เลขอนุมัติ']);
+  const colFarmer  = findCol(['เจ้าของสวน']);
+  const colArea    = findCol(['เนื้อที่ทำจริง', 'เนื้อที่อนุมัติ', 'เนื้อที่']);
+  const colPeriod  = findCol(['งวดที่', 'งวด']);
+  const colAccCode = findCol(['รหัสบัญชี', 'รหัสจ่าย', 'รหัสอินทรีย์']);
+  const colBudget  = findCol(['จำนวนเงิน (บาท)', 'เงินค่าปุ๋ยตามอัตรา', 'จำนวนเงินอินทรีย์', 'จำนวนเงิน']);
+
+  const rows = [];
+  let lastGroup = '', lastStaff = '';
+
+  for (let r = dataStart; r < aoa.length; r++) {
+    const row = aoa[r];
+    if (!row || row.every(v => String(v || '').trim() === '')) continue;
+
+    const approveRaw = colApprove >= 0 ? String(row[colApprove] || '').trim() : '';
+    const farmerRaw  = colFarmer >= 0 ? String(row[colFarmer] || '').trim() : '';
+    if (!approveRaw && !farmerRaw) continue;
+
+    const g  = colGroup >= 0 ? String(row[colGroup] || '').trim() : '';
+    const st = colStaff >= 0 ? String(row[colStaff] || '').trim() : '';
+    if (g) lastGroup = g;
+    if (st) lastStaff = st;
+
+    const areaNum = colArea >= 0 ? parseFloat(String(row[colArea]).replace(/,/g, '')) || 0 : 0;
+    const budget  = colBudget >= 0 ? parseFloat(String(row[colBudget]).replace(/,/g, '')) || 0 : 0;
+    const accCode = colAccCode >= 0 ? String(row[colAccCode] || '').trim() : '';
+
+    rows.push({
+      group: lastGroup || 'ไม่ระบุกลุ่ม',
+      staff: lastStaff,
+      approveNo: approveRaw,
+      approveKey: normalizeApproveNo(approveRaw),
+      farmerRaw,
+      area: areaNum,
+      period: colPeriod >= 0 ? String(row[colPeriod] || '').trim() : '',
+      accCode,
+      budget
+    });
+  }
+  return rows;
+}
+
+function handleExcelUpload(file, target) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+      const parsed = parseBackendAOA(aoa);
+      if (!parsed) {
+        alert('ไม่พบหัวตาราง "เลขอนุมัติ" ในไฟล์นี้ กรุณาตรวจสอบไฟล์ Excel');
+        return;
+      }
+
+      if (target === 'chem') {
+        chemRows = parsed;
+        document.getElementById('chemBadge').textContent = `✓ เคมี: ${file.name} (${chemRows.length} ราย)`;
+        document.getElementById('chemStatusBar').classList.remove('hidden');
+      } else {
+        orgRows = parsed;
+        document.getElementById('orgBadge').textContent = `✓ อินทรีย์: ${file.name} (${orgRows.length} ราย)`;
+        document.getElementById('orgStatusBar').classList.remove('hidden');
+      }
+      rebuildMergedRows();
+    } catch (err) {
+      alert('ไม่สามารถอ่านไฟล์ Excel ได้: ' + err.message);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// ===== MERGE CHEMICAL & ORGANIC FILES (SUPPORTS EITHER ONE OR BOTH) =====
+function rebuildMergedRows() {
+  const mapByKey = new Map();
+  let seqId = 1;
+
+  // 1) Add all Chemical rows
+  chemRows.forEach(c => {
+    const k = c.approveKey || `CHEM_${seqId}`;
+    mapByKey.set(k, {
+      id: seqId++,
+      group: c.group,
+      staff: c.staff,
+      approveNo: c.approveNo,
+      approveKey: c.approveKey,
+      farmerRaw: c.farmerRaw,
+      area: c.area,
+      period: c.period,
+      chemAccCode: c.accCode,
+      chemBudget: c.budget,
+      orgAccCode: '',
+      orgBudget: 0
+    });
+  });
+
+  // 2) Merge or append Organic rows
+  orgRows.forEach(o => {
+    const k = o.approveKey || `ORG_${seqId}`;
+    if (mapByKey.has(k)) {
+      const existing = mapByKey.get(k);
+      existing.orgBudget  = o.budget;
+      existing.orgAccCode = o.accCode;
+      if (!existing.area && o.area) existing.area = o.area;
+      if (!existing.period && o.period) existing.period = o.period;
+      if (!existing.staff && o.staff) existing.staff = o.staff;
+      if (existing.group === 'ไม่ระบุกลุ่ม' && o.group !== 'ไม่ระบุกลุ่ม') existing.group = o.group;
+    } else {
+      mapByKey.set(k, {
+        id: seqId++,
+        group: o.group,
+        staff: o.staff,
+        approveNo: o.approveNo,
+        approveKey: o.approveKey,
+        farmerRaw: o.farmerRaw,
+        area: o.area,
+        period: o.period,
+        chemAccCode: '',
+        chemBudget: 0,
+        orgAccCode: o.accCode,
+        orgBudget: o.budget
+      });
+    }
+  });
+
+  mergedBaseRows = Array.from(mapByKey.values());
+
+  // Update group dropdown
+  const groups = [...new Set(mergedBaseRows.map(r => r.group))];
+  const sel = document.getElementById('groupFilter');
+  sel.innerHTML = `<option value="__ALL__">-- แสดงทั้งหมด (${groups.length} กลุ่ม / ${mergedBaseRows.length} ราย) --</option>`;
+  groups.forEach(g => {
+    const cnt = mergedBaseRows.filter(r => r.group === g).length;
+    const opt = document.createElement('option');
+    opt.value = g;
+    opt.textContent = `${g} (${cnt} ราย)`;
+    sel.appendChild(opt);
+  });
+
+  selectedPrintIds = new Set(mergedBaseRows.map(r => r.id));
+  recalculateAndRender();
+}
+
+// ===== CALCULATION =====
+function calcBioGallons(area, literPerRai, packLiter, packPrice, availableBudget, roundMode) {
+  if (packPrice <= 0 || availableBudget <= 0 || area <= 0) return { gallons: 0, liters: 0, paid: 0 };
+  const reqLiters = area * literPerRai;
+  let targetGallons = (roundMode === 'floor') ? Math.floor(reqLiters / packLiter) : Math.ceil(reqLiters / packLiter);
+  if (roundMode === 'ceil_cap') {
+    const maxAffordable = Math.floor(availableBudget / packPrice);
+    targetGallons = Math.min(targetGallons, maxAffordable);
+  }
+  const liters = targetGallons * packLiter;
+  const paid   = Math.round(targetGallons * packPrice * 100) / 100;
+  return { gallons: targetGallons, liters, paid };
+}
+
+function recalculateAndRender() {
+  const enableChem = document.getElementById('enableChem').checked;
+  const enableBio  = document.getElementById('enableBio').checked;
+  const enableOrg  = document.getElementById('enableOrg').checked;
+
+  const chemPackKg    = parseFloat(document.getElementById('chemPackKg').value) || 50;
+  const chemPriceKg   = parseFloat(document.getElementById('chemPriceKg').value) || 0;
+  const chemPricePack = parseFloat(document.getElementById('chemPricePack').value) || (chemPackKg * chemPriceKg);
+
+  const bioMode      = document.getElementById('bioMode').value; // fish | milk | both
+  const bioRoundMode = document.getElementById('bioRoundMode').value;
+
+  const fishLPR   = parseFloat(document.getElementById('fishLiterPerRai').value) || 1;
+  const fishPack  = parseFloat(document.getElementById('fishPackLiter').value) || 5;
+  const fishPrice = parseFloat(document.getElementById('fishPriceLiter').value) || 100;
+  const fishPackPrice = fishPack * fishPrice;
+
+  const milkLPR   = parseFloat(document.getElementById('milkLiterPerRai').value) || 1;
+  const milkPack  = parseFloat(document.getElementById('milkPackLiter').value) || 5;
+  const milkPrice = parseFloat(document.getElementById('milkPriceLiter').value) || 100;
+  const milkPackPrice = milkPack * milkPrice;
+
+  const orgPackKg    = parseFloat(document.getElementById('orgPackKg').value) || 50;
+  const orgPriceKg   = parseFloat(document.getElementById('orgPriceKg').value) || 6;
+  const orgPricePack = orgPackKg * orgPriceKg;
+
+  const selectedGroup = document.getElementById('groupFilter').value;
+  const paidFilter    = document.getElementById('paidFilter').value;
+  const searchQuery   = (document.getElementById('searchBox').value || '').trim().toLowerCase();
+  const docPrefix     = document.getElementById('docPrefix').value;
+  const startNo       = parseInt(document.getElementById('startDocNo').value, 10) || 1;
+  const hideZero      = document.getElementById('hideZeroPrint').checked;
+
+  const groupRows = (selectedGroup === '__ALL__')
+    ? mergedBaseRows
+    : mergedBaseRows.filter(r => r.group === selectedGroup);
+
+  let runningNo = startNo;
+  allCalculatedInGroup = groupRows.map((r, idx) => {
+    // 1) ปุ๋ยเคมี
+    let chemPacks = 0, chemKg = 0, chemPaid = 0, chemRem = 0, chemTopUp = 0;
+    if (enableChem && chemPricePack > 0 && r.chemBudget > 0) {
+      chemPacks = Math.floor(r.chemBudget / chemPricePack);
+      chemKg    = chemPacks * chemPackKg;
+      chemPaid  = Math.round(chemPacks * chemPricePack * 100) / 100;
+      chemRem   = Math.round((r.chemBudget - chemPaid) * 100) / 100;
+      chemTopUp = (chemRem > 0 || chemPacks === 0) ? Math.max(0, Math.round((chemPricePack - chemRem) * 100) / 100) : 0;
+    }
+
+    // 2) น้ำหมักฯ (หักจากวงเงินอินทรีย์จากไฟล์ที่ 2)
+    let availOrg = r.orgBudget;
+    let fishGallons = 0, fishLiters = 0, fishPaid = 0;
+    let milkGallons = 0, milkLiters = 0, milkPaid = 0;
+
+    if (enableBio && availOrg > 0) {
+      if (bioMode === 'fish' || bioMode === 'both') {
+        const resF = calcBioGallons(r.area, fishLPR, fishPack, fishPackPrice, availOrg, bioRoundMode);
+        fishGallons = resF.gallons; fishLiters = resF.liters; fishPaid = resF.paid;
+        availOrg = Math.max(0, Math.round((availOrg - fishPaid) * 100) / 100);
+      }
+      if (bioMode === 'milk' || bioMode === 'both') {
+        const resM = calcBioGallons(r.area, milkLPR, milkPack, milkPackPrice, availOrg, bioRoundMode);
+        milkGallons = resM.gallons; milkLiters = resM.liters; milkPaid = resM.paid;
+        availOrg = Math.max(0, Math.round((availOrg - milkPaid) * 100) / 100);
+      }
+    }
+
+    const bioGallonsTotal = fishGallons + milkGallons;
+    const bioPaidTotal    = Math.round((fishPaid + milkPaid) * 100) / 100;
+
+    // 3) ปุ๋ยอินทรีย์ (ใช้เงินส่วนที่เหลือหลังหักน้ำหมัก)
+    let orgPacks = 0, orgKg = 0, orgPaid = 0;
+    if (enableOrg && orgPricePack > 0 && availOrg > 0) {
+      orgPacks = Math.floor(availOrg / orgPricePack);
+      orgKg    = orgPacks * orgPackKg;
+      orgPaid  = Math.round(orgPacks * orgPricePack * 100) / 100;
+    }
+
+    const grandTotal = Math.round((chemPaid + bioPaidTotal + orgPaid) * 100) / 100;
+    const key = getRowKey(r);
+    const isPaid = Boolean(paidMap[key]);
+
+    let docNoStr = '-';
+    if (!hideZero || grandTotal > 0) {
+      docNoStr = docPrefix + String(runningNo++).padStart(5, '0');
+    }
+
+    return {
+      ...r,
+      orderInGroup: idx + 1,
+      key,
+      isPaid,
+      paidDate: paidMap[key] || '',
+      farmerClean: cleanFarmerName(r.farmerRaw),
+      docNoStr,
+      chemPacks, chemKg, chemPaid, chemRem, chemTopUp,
+      fishGallons, fishLiters, fishPaid,
+      milkGallons, milkLiters, milkPaid,
+      bioGallonsTotal, bioPaidTotal,
+      orgPacks, orgKg, orgPaid,
+      grandTotal
+    };
+  });
+
+  visibleRows = allCalculatedInGroup.filter(r => {
+    if (paidFilter === 'paid' && !r.isPaid) return false;
+    if (paidFilter === 'unpaid' && r.isPaid) return false;
+    if (searchQuery) {
+      const hay = `${r.farmerClean} ${r.approveNo} ${r.group} ${r.docNoStr}`.toLowerCase();
+      if (!hay.includes(searchQuery)) return false;
+    }
+    return true;
+  });
+
+  updateTrackerDashboard();
+  renderTable();
+}
+
+function updateTrackerDashboard() {
+  const hideZero = document.getElementById('hideZeroPrint').checked;
+  const copies = parseInt(document.getElementById('copiesPerFarmer').value, 10) || 3;
+  const sumFn = (arr, fn) => arr.reduce((s, x) => s + fn(x), 0);
+
+  const totMoney = sumFn(allCalculatedInGroup, r => r.grandTotal);
+  const totChem  = sumFn(allCalculatedInGroup, r => r.chemPacks);
+  const totOrg   = sumFn(allCalculatedInGroup, r => r.orgPacks);
+  const totBio   = sumFn(allCalculatedInGroup, r => r.bioGallonsTotal);
+
+  const paidRows  = allCalculatedInGroup.filter(r => r.isPaid);
+  const paidMoney = sumFn(paidRows, r => r.grandTotal);
+  const paidChem  = sumFn(paidRows, r => r.chemPacks);
+  const paidOrg   = sumFn(paidRows, r => r.orgPacks);
+  const paidBio   = sumFn(paidRows, r => r.bioGallonsTotal);
+
+  const remRows  = allCalculatedInGroup.filter(r => !r.isPaid && r.grandTotal > 0);
+  const remMoney = Math.max(0, Math.round((totMoney - paidMoney) * 100) / 100);
+  const remChem  = Math.max(0, totChem - paidChem);
+  const remOrg   = Math.max(0, totOrg - paidOrg);
+  const remBio   = Math.max(0, totBio - paidBio);
+
+  const eligibleCount = allCalculatedInGroup.filter(r => r.grandTotal > 0).length;
+  const pct = eligibleCount > 0 ? Math.round((paidRows.length / eligibleCount) * 100) : 0;
+
+  document.getElementById('tcTotalCount').textContent  = `${fmtInt(allCalculatedInGroup.length)} ราย`;
+  document.getElementById('tcTotalMoney').textContent  = `${fmtNum(totMoney, 2)} บาท`;
+  document.getElementById('tcTotalDetail').textContent = `เคมี: ${fmtInt(totChem)} กส. | อินทรีย์: ${fmtInt(totOrg)} กส. | น้ำหมัก: ${fmtInt(totBio)} แกลลอน`;
+
+  document.getElementById('tcPaidCount').textContent  = `${fmtInt(paidRows.length)} ราย (${pct}%)`;
+  document.getElementById('tcPaidMoney').textContent  = `${fmtNum(paidMoney, 2)} บาท`;
+  document.getElementById('tcPaidDetail').textContent = `เคมี: ${fmtInt(paidChem)} กส. | อินทรีย์: ${fmtInt(paidOrg)} กส. | น้ำหมัก: ${fmtInt(paidBio)} แกลลอน`;
+
+  document.getElementById('tcRemainCount').textContent  = `${fmtInt(remRows.length)} ราย`;
+  document.getElementById('tcRemainMoney').textContent  = `${fmtNum(remMoney, 2)} บาท`;
+  document.getElementById('tcRemainDetail').textContent = `เคมี: ${fmtInt(remChem)} กส. | อินทรีย์: ${fmtInt(remOrg)} กส. | น้ำหมัก: ${fmtInt(remBio)} แกลลอน`;
+
+  document.getElementById('progressBar').style.width = `${pct}%`;
+
+  const printableRows = visibleRows.filter(r => selectedPrintIds.has(r.id) && (!hideZero || r.grandTotal > 0));
+  document.getElementById('sumPrintable').textContent  = `${fmtInt(printableRows.length)} ราย`;
+  document.getElementById('sumTotalPages').textContent = `${fmtInt(printableRows.length * copies)} แผ่น A4`;
+
+  const hasData = allCalculatedInGroup.length > 0;
+  document.getElementById('btnExportExcel').disabled = !hasData;
+  document.getElementById('btnMarkGroupPaid').disabled = visibleRows.length === 0;
+  document.getElementById('btnUnmarkGroupPaid').disabled = visibleRows.length === 0;
+  document.getElementById('btnPreview').disabled = printableRows.length === 0;
+  document.getElementById('btnPrint').disabled = printableRows.length === 0;
+}
+
+function renderTable() {
+  const tbody = document.getElementById('tableBody');
+  if (visibleRows.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="14" class="center" style="padding:28px; color:#64748b;">ไม่มีรายการที่ตรงกับเงื่อนไขที่เลือก</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = visibleRows.map(r => {
+    const printChk = selectedPrintIds.has(r.id) ? 'checked' : '';
+    const paidChk  = r.isPaid ? 'checked' : '';
+    const rowClass = r.isPaid ? 'paid-row' : (r.grandTotal === 0 ? 'zero-row' : '');
+
+    let badge = '';
+    if (r.isPaid) badge = '<span class="badge badge-paid">✓ จ่ายแล้ว</span>';
+    else if (r.grandTotal === 0) badge = '<span class="badge badge-zero">0 บาท</span>';
+    else badge = '<span class="badge badge-ok">รอจ่าย</span>';
+
+    return `<tr class="${rowClass}">
+      <td class="center"><input type="checkbox" class="row-print-chk" data-id="${r.id}" ${printChk}></td>
+      <td class="center"><input type="checkbox" class="paid-chk" data-key="${escapeHtml(r.key)}" ${paidChk}></td>
+      <td class="center">${escapeHtml(r.docNoStr)}</td>
+      <td>${escapeHtml(r.group)}</td>
+      <td class="center">${escapeHtml(r.approveNo)}</td>
+      <td>${escapeHtml(r.farmerClean)}</td>
+      <td class="num">${fmtNum(r.area, 2)}</td>
+      <td class="center">${escapeHtml(r.period)}</td>
+      <td class="num"><strong>${fmtInt(r.chemPacks)} กส.</strong> (${fmtNum(r.chemPaid, 0)})</td>
+      <td class="num"><strong>${fmtInt(r.bioGallonsTotal)} กล.</strong> (${fmtNum(r.bioPaidTotal, 0)})</td>
+      <td class="num"><strong>${fmtInt(r.orgPacks)} กส.</strong> (${fmtNum(r.orgPaid, 0)})</td>
+      <td class="num"><strong>${fmtNum(r.grandTotal, 2)}</strong></td>
+      <td class="num" style="color:${r.isPaid ? '#065f46' : '#c62828'}; font-weight:700;">${r.chemTopUp > 0 ? '+' + fmtNum(r.chemTopUp, 2) : '-'}</td>
+      <td class="center">${badge}</td>
+    </tr>`;
+  }).join('');
+
+  document.querySelectorAll('.row-print-chk').forEach(chk => {
+    chk.addEventListener('change', (e) => {
+      const id = Number(e.target.dataset.id);
+      if (e.target.checked) selectedPrintIds.add(id); else selectedPrintIds.delete(id);
+      updateTrackerDashboard();
+    });
+  });
+  document.querySelectorAll('.paid-chk').forEach(chk => {
+    chk.addEventListener('change', (e) => {
+      const key = e.target.dataset.key;
+      if (e.target.checked) paidMap[key] = new Date().toISOString().slice(0, 10);
+      else delete paidMap[key];
+      savePaidMap();
+      recalculateAndRender();
+    });
+  });
+}
+
+// ===== BUILD FORM 4 HTML (เอกสารแนบ ๔ ล่าสุด — แสดงกระสอบ/แกลลอน + ซ่อนน้ำหมักที่ไม่ได้เลือก + วันรับปุ๋ย) =====
+function buildForm4HTML() {
+  const hideZero = document.getElementById('hideZeroPrint').checked;
+  const copies   = parseInt(document.getElementById('copiesPerFarmer').value, 10) || 3;
+  const rowsToPrint = visibleRows.filter(r => selectedPrintIds.has(r.id) && (!hideZero || r.grandTotal > 0));
+
+  const branchName   = escapeHtml(document.getElementById('branchName').value.trim());
+  const replantType  = escapeHtml(document.getElementById('replantType').value.trim());
+  const replantText  = replantType ? `ด้วย${replantType}` : `ด้วย<span class="dot-val" style="min-width:95px;">&nbsp;</span>`;
+  const season       = document.getElementById('season').value;
+  const fiscalYear   = escapeHtml(document.getElementById('fiscalYear').value.trim()) || '2569';
+  const cbEarly      = season === 'early' ? '✓' : '&nbsp;';
+  const cbLate       = season === 'late'  ? '✓' : '&nbsp;';
+
+  const staffCode    = escapeHtml(document.getElementById('staffCode').value.trim());
+  const issueDate    = escapeHtml(document.getElementById('issueDate').value.trim());
+  const pickupDate   = escapeHtml(document.getElementById('pickupDate').value.trim());
+
+  const recDay   = escapeHtml(document.getElementById('recDay').value.trim());
+  const recMonth = escapeHtml(document.getElementById('recMonth').value.trim());
+  const recYear  = escapeHtml(document.getElementById('recYear').value.trim());
+
+  const supplierName = escapeHtml(document.getElementById('supplierName').value.trim());
+  const supplierCode = escapeHtml(document.getElementById('supplierCode').value.trim());
+  const chairmanName = escapeHtml(document.getElementById('chairmanName').value.trim());
+
+  const enableBio    = document.getElementById('enableBio').checked;
+  const bioMode      = document.getElementById('bioMode').value;
+  const showFishLine = enableBio && (bioMode === 'fish' || bioMode === 'both');
+  const showMilkLine = enableBio && (bioMode === 'milk' || bioMode === 'both');
+
+  const chemFormula  = escapeHtml(document.getElementById('chemFormula').value.trim());
+  const chemPriceKg  = parseFloat(document.getElementById('chemPriceKg').value) || 0;
+  const orgLabel     = escapeHtml(document.getElementById('orgLabel').value);
+
+  const copyLabels = [
+    { label: 'ต้นฉบับ', isOrig: true },
+    { label: 'สำเนา (ฉบับที่ 1)', isOrig: false },
+    { label: 'สำเนา (ฉบับที่ 2)', isOrig: false }
+  ];
+
+  const pages = [];
+  rowsToPrint.forEach(r => {
+    const hasChem = r.chemPaid > 0;
+    const hasOrg  = r.orgPaid > 0;
+    const hasFish = r.fishPaid > 0;
+    const hasMilk = r.milkPaid > 0;
+
+    const accCodes = [r.chemAccCode, r.orgAccCode].filter(Boolean).join(' / ');
+
+    for (let c = 0; c < copies; c++) {
+      const cInfo = copyLabels[c] || { label: `สำเนา (ฉบับที่ ${c})`, isOrig: false };
+      const issueDisplay  = issueDate  ? issueDate  : '........../........../..........';
+      const pickupDisplay = pickupDate ? pickupDate : '........../........../..........';
+
+      const recDayHtml   = recDay   ? `<span class="dot-val sm">${recDay}</span>`   : '............';
+      const recMonthHtml = recMonth ? `<span class="dot-val med">${recMonth}</span>` : '.........................';
+      const recYearHtml  = recYear  ? `<span class="dot-val sm">${recYear}</span>`  : '..............';
+
+      const fishBlockHtml = showFishLine ? `
+        <div class="item-row">
+          <span class="cb">${hasFish ? '✓' : '&nbsp;'}</span>
+          น้ำหมักปลาหมอคางดำ
+          จำนวน <span class="dot-val med">${hasFish ? fmtInt(r.fishLiters) : ''}</span> ลิตร${hasFish ? ` (<strong>${fmtInt(r.fishGallons)}</strong> แกลลอน)` : ''}
+          เป็นเงิน <span class="dot-val med">${hasFish ? fmtNum(r.fishPaid, 2) : ''}</span> บาท
+        </div>
+        <div class="item-sub">
+          (จำนวนเงินเป็นตัวอักษร <span class="dot-val" style="min-width:340px;">${hasFish ? escapeHtml(thaiBahtText(r.fishPaid)) : ''}</span>)
+        </div>` : '';
+
+      const milkBlockHtml = showMilkLine ? `
+        <div class="item-row">
+          <span class="cb">${hasMilk ? '✓' : '&nbsp;'}</span>
+          น้ำหมักน้ำนมดิบ
+          จำนวน <span class="dot-val med">${hasMilk ? fmtInt(r.milkLiters) : ''}</span> ลิตร${hasMilk ? ` (<strong>${fmtInt(r.milkGallons)}</strong> แกลลอน)` : ''}
+          เป็นเงิน <span class="dot-val med">${hasMilk ? fmtNum(r.milkPaid, 2) : ''}</span> บาท
+        </div>
+        <div class="item-sub">
+          (จำนวนเงินเป็นตัวอักษร <span class="dot-val" style="min-width:340px;">${hasMilk ? escapeHtml(thaiBahtText(r.milkPaid)) : ''}</span>)
+        </div>` : '';
+
+      pages.push(`
+      <div class="doc-page">
+        <div class="doc-header-row">
+          <div class="copy-tag ${cInfo.isOrig ? 'orig' : ''}">${cInfo.label}</div>
+          <div class="doc-top-right">
+            <div>เอกสารแนบ ๔</div>
+            <div class="reg-no">เอกสารรับเลขที่ <span class="dot-val med">${escapeHtml(r.docNoStr)}</span></div>
+          </div>
+        </div>
+
+        <div class="doc-title">รายงานการจ่ายเงินตามสิทธิเรียกร้องของเกษตรกรชาวสวนยาง</div>
+        <div class="doc-subtitle">
+          การบริหารจัดการปุ๋ยสำหรับเกษตรกรชาวสวนยางผู้รับการปลูกแทน${replantText}
+          &nbsp;<span class="cb">${cbEarly}</span> รอบต้นฤดูฝน /
+          <span class="cb">${cbLate}</span> ปลายฤดูฝน ประจำปี ${fiscalYear}
+        </div>
+
+        <div style="margin-top:4px;">
+          เรียน&nbsp;&nbsp;ผู้อำนวยการการยางแห่งประเทศไทยจังหวัด/สาขา <span class="dot-val wide">${branchName}</span>
+        </div>
+
+        <div class="indent" style="margin-top:4px; text-align:justify;">
+          ด้วยข้าพเจ้า <span class="dot-val wide">${escapeHtml(r.farmerClean)}</span>
+          เกษตรกรชาวสวนยางผู้รับการปลูกแทน / ผู้รับมอบอำนาจสวนปลูกแทน
+          ทะเบียนเกษตรกรชาวสวนยาง/สวนที่ได้เลขอนุมัติ เลขที่ <span class="dot-val med">${escapeHtml(r.approveNo)}</span>
+          เนื้อที่ <span class="dot-val sm">${fmtNum(r.area, 2)}</span> ไร่
+          ถึงกำหนดปฏิบัติงานงวดที่ <span class="dot-val sm">${escapeHtml(r.period)}</span>
+          เป็นผู้มีสิทธิได้รับเงินจากการยางแห่งประเทศไทยตามรายการดังต่อไปนี้
+        </div>
+
+        <div style="margin-top:5px; font-weight:700;">&nbsp;&nbsp;- ค่าปัจจัยการผลิต</div>
+
+        <!-- 1. ปุ๋ยเคมี -->
+        <div class="item-row">
+          <span class="cb">${hasChem ? '✓' : '&nbsp;'}</span>
+          ปุ๋ยเคมีสูตร <span class="dot-val sm">${hasChem ? chemFormula : ''}</span>
+          จำนวน <span class="dot-val sm">${hasChem ? fmtInt(r.chemKg) : ''}</span> กก.${hasChem ? ` (<strong>${fmtInt(r.chemPacks)}</strong> กระสอบ)` : ''}
+          กก.ละ <span class="dot-val sm">${hasChem ? fmtNum(chemPriceKg, 2) : ''}</span> บาท
+          เป็นเงิน <span class="dot-val med">${hasChem ? fmtNum(r.chemPaid, 2) : ''}</span> บาท
+        </div>
+        <div class="item-sub">
+          (จำนวนเงินเป็นตัวอักษร <span class="dot-val" style="min-width:340px;">${hasChem ? escapeHtml(thaiBahtText(r.chemPaid)) : ''}</span>)
+        </div>
+
+        <!-- 2. ปุ๋ยอินทรีย์ -->
+        <div class="item-row">
+          <span class="cb">${hasOrg ? '✓' : '&nbsp;'}</span>
+          ${hasOrg ? orgLabel : 'ปุ๋ยอินทรีย์'}
+          จำนวน <span class="dot-val sm">${hasOrg ? fmtInt(r.orgKg) : ''}</span> กิโลกรัม${hasOrg ? ` (<strong>${fmtInt(r.orgPacks)}</strong> กระสอบ)` : ''}
+          เป็นเงิน <span class="dot-val med">${hasOrg ? fmtNum(r.orgPaid, 2) : ''}</span> บาท
+        </div>
+        <div class="item-sub">
+          (จำนวนเงินเป็นตัวอักษร <span class="dot-val" style="min-width:340px;">${hasOrg ? escapeHtml(thaiBahtText(r.orgPaid)) : ''}</span>)
+        </div>
+
+        <!-- 3-4. น้ำหมักฯ (แสดงเฉพาะชนิดที่เลือก) -->
+        ${fishBlockHtml}
+        ${milkBlockHtml}
+
+        <div class="indent" style="margin-top:6px; text-align:justify;">
+          เพื่อเป็นการอำนวยความสะดวกให้เกษตรกรชาวสวนยางผู้รับการปลูกแทน/ผู้รับมอบอำนาจ ได้จัดหาปัจจัยการผลิตจากสถาบันเกษตรกรชาวสวนยาง หรือกลุ่มชาวสวนยาง กยท. หรือกลุ่มเกษตรกรชาวสวนยางที่ขึ้นทะเบียนกับ กยท. จึงประสงค์ให้การยางแห่งประเทศไทยดำเนินการหรือบริหารจัดการ โดยข้าพเจ้าตกลงยินยอมโอนสิทธิเรียกร้องในเงินข้างต้นเพื่อชำระหนี้ให้กับผู้รับโอนสิทธิต่อไป
+        </div>
+        <div class="indent" style="margin-top:2px;">จึงเรียนมาเพื่อโปรดพิจารณา</div>
+
+        <div class="sig-grid">
+          <div>
+            <div class="sig-line">ลงชื่อ.........................................เกษตรกรชาวสวนยาง/ผู้รับการปลูกแทน</div>
+            <div class="sig-line">(<span class="dot-val wide">${escapeHtml(r.farmerClean)}</span>)</div>
+            <div class="sig-line">${issueDisplay}</div>
+          </div>
+          <div>
+            <div class="sig-line">ลงชื่อ.........................................ผู้สั่งจ่าย/ นวส.</div>
+            <div class="sig-line">(<span class="dot-val med">${escapeHtml(r.staff)}</span>) รหัสพนักงาน <span class="dot-val sm">${staffCode}</span></div>
+            <div class="sig-line">${issueDisplay}</div>
+          </div>
+        </div>
+
+        <div style="margin-top:6px;">
+          กำหนดนัดรับปัจจัยการผลิต <span class="dot-val wide">${pickupDisplay}</span>
+        </div>
+
+        <div class="form-box">
+          <div class="indent" style="text-align:justify;">
+            ข้าพเจ้าได้รับ ปัจจัยการผลิต ตามจำนวนดังกล่าวข้างต้นจาก สถาบันเกษตรกรชาวสวนยาง หรือกลุ่มชาวสวนยาง กยท. หรือกลุ่มเกษตรกรชาวสวนยางที่ขึ้นทะเบียนกับ กยท. นาม <span class="dot-val" style="min-width:200px;">${supplierName}</span> เรียบร้อยแล้ว ในวันที่ ${recDayHtml} เดือน ${recMonthHtml} พ.ศ. ${recYearHtml}
+          </div>
+          <div class="sig-grid" style="margin-top:10px;">
+            <div>
+              <div class="sig-line">ลงชื่อ.........................................เกษตรกรชาวสวนยาง/ ผู้รับการปลูกแทน</div>
+              <div class="sig-line">(<span class="dot-val wide">${escapeHtml(r.farmerClean)}</span>)</div>
+              <div class="sig-line">........../............/..........</div>
+            </div>
+            <div>
+              <div class="sig-line">ลงชื่อ.........................................ผู้จ่ายปัจจัยการผลิต</div>
+              <div class="sig-line">(<span class="dot-val wide">${chairmanName}</span>)</div>
+              <div class="sig-line">........../............/..........</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-box">
+          <div class="indent" style="text-align:justify;">
+            ตามที่ข้าพเจ้าเป็นผู้มีสิทธิได้รับเงินตามจำนวนเงินและรายการข้างต้นจากการยางแห่งประเทศไทย และได้รับปัจจัยการผลิต ครบถ้วนเรียบร้อยแล้วนั้น ข้าพเจ้าตกลงยินยอมโอนสิทธิในเงิน จำนวน <span class="dot-val med">${fmtNum(r.grandTotal, 2)}</span> บาท ให้แก่สถาบันเกษตรกรชาวสวนยาง หรือกลุ่มชาวสวนยาง กยท. หรือกลุ่มเกษตรกรชาวสวนยางที่ขึ้นทะเบียนกับ กยท. นาม <span class="dot-val" style="min-width:190px;">${supplierName}</span> เลขทะเบียนที่ <span class="dot-val med">${supplierCode}</span>
+          </div>
+          <div class="sig-grid" style="margin-top:10px;">
+            <div>
+              <div class="sig-line">ลงชื่อ.........................................ผู้โอนสิทธิ (เกษตรกรชาวสวนยาง)</div>
+              <div class="sig-line">(<span class="dot-val wide">${escapeHtml(r.farmerClean)}</span>)</div>
+              <div class="sig-line">........../............/..........</div>
+            </div>
+            <div>
+              <div class="sig-line">ลงชื่อ.........................................ผู้รับโอนสิทธิ</div>
+              <div class="sig-line">(<span class="dot-val wide">${chairmanName}</span>)</div>
+              <div class="sig-line">........../............/..........</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-note">
+          <span><strong>ลำดับที่ ${r.orderInGroup}</strong> | กลุ่มตรวจสวน: <strong>${escapeHtml(r.group)}</strong>${accCodes ? ` | รหัสบัญชี: ${escapeHtml(accCodes)}` : ''}</span>
+          ${r.chemTopUp > 0 ? `<span>(แจ้งเพื่อทราบ: เศษสิทธิ์เคมีคงเหลือ ${fmtNum(r.chemRem,2)} บาท หากต้องการเพิ่ม 1 กส. จ่ายเพิ่มเอง ${fmtNum(r.chemTopUp,2)} บาท)</span>` : ''}
+        </div>
+      </div>`);
+    }
+  });
+
+  return { html: pages.join(''), farmerCount: rowsToPrint.length, pageCount: pages.length };
+}
+
+// ===== EXPORT EXCEL SUMMARY (WITH ORIGINAL ACCOUNT CODES FOR ACCOUNTING) =====
+function exportSummaryExcel() {
+  const rows = allCalculatedInGroup.map((r, i) => ({
+    'ลำดับ': i + 1,
+    'สถานะการจ่าย': r.isPaid ? 'จ่ายแล้ว' : 'ยังไม่จ่าย',
+    'วันที่บันทึกจ่าย': r.paidDate,
+    'เลขที่เอกสาร': r.docNoStr,
+    'กลุ่มตรวจสวน': r.group,
+    'เลขอนุมัติ': r.approveNo,
+    'ชื่อเจ้าของสวน': r.farmerClean,
+    'เนื้อที่ (ไร่)': r.area,
+    'งวด': r.period,
+    'รหัสบัญชีเคมี (จากไฟล์ต้นฉบับ)': r.chemAccCode,
+    'สิทธิ์เคมี (บาท)': r.chemBudget,
+    'เคมี (กระสอบ)': r.chemPacks,
+    'เคมี (กก.)': r.chemKg,
+    'เงินเคมี (บาท)': r.chemPaid,
+    'แจ้งจ่ายเพิ่มเคมี +1 กส. (ไม่รวมยอด)': r.chemTopUp,
+    'รหัสบัญชีอินทรีย์ (จากไฟล์ต้นฉบับ)': r.orgAccCode,
+    'สิทธิ์อินทรีย์รวม (บาท)': r.orgBudget,
+    'น้ำหมักปลาหมอฯ (แกลลอน)': r.fishGallons,
+    'น้ำหมักปลาหมอฯ (ลิตร)': r.fishLiters,
+    'เงินน้ำหมักปลาหมอฯ (บาท)': r.fishPaid,
+    'น้ำหมักน้ำนมดิบ (แกลลอน)': r.milkGallons,
+    'น้ำหมักน้ำนมดิบ (ลิตร)': r.milkLiters,
+    'เงินน้ำหมักน้ำนมดิบ (บาท)': r.milkPaid,
+    'อินทรีย์ (กระสอบ)': r.orgPacks,
+    'อินทรีย์ (กก.)': r.orgKg,
+    'เงินอินทรีย์ (บาท)': r.orgPaid,
+    'รวมทั้งหมด (บาท)': r.grandTotal,
+    'รวมเป็นตัวอักษร': thaiBahtText(r.grandTotal)
+  }));
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'สรุปจ่ายปัจจัยการผลิต');
+  const gName = document.getElementById('groupFilter').value === '__ALL__' ? 'ทุกกลุ่ม' : document.getElementById('groupFilter').value;
+  XLSX.writeFile(wb, `สรุปจ่ายปัจจัยการผลิต_${gName}.xlsx`);
+}
+
+// ===== EVENT LISTENERS =====
+function bindDropzone(zoneId, inputId, target) {
+  const z = document.getElementById(zoneId);
+  const inp = document.getElementById(inputId);
+  z.addEventListener('click', () => inp.click());
+  inp.addEventListener('change', (e) => { handleExcelUpload(e.target.files[0], target); e.target.value = ''; });
+  z.addEventListener('dragover', (e) => { e.preventDefault(); z.classList.add('dragover'); });
+  z.addEventListener('dragleave', () => z.classList.remove('dragover'));
+  z.addEventListener('drop', (e) => {
+    e.preventDefault(); z.classList.remove('dragover');
+    if (e.dataTransfer.files.length) handleExcelUpload(e.dataTransfer.files[0], target);
+  });
+}
+
+bindDropzone('chemDropzone', 'chemFileInput', 'chem');
+bindDropzone('orgDropzone', 'orgFileInput', 'org');
+
+document.getElementById('btnClearChem').addEventListener('click', () => {
+  chemRows = [];
+  document.getElementById('chemStatusBar').classList.add('hidden');
+  rebuildMergedRows();
+});
+document.getElementById('btnClearOrg').addEventListener('click', () => {
+  orgRows = [];
+  document.getElementById('orgStatusBar').classList.add('hidden');
+  rebuildMergedRows();
+});
+
+document.getElementById('chemPackKg').addEventListener('input', () => { syncChemPackFromKg(); recalculateAndRender(); });
+document.getElementById('chemPriceKg').addEventListener('input', () => { syncChemPackFromKg(); recalculateAndRender(); });
+document.getElementById('chemPricePack').addEventListener('input', () => { syncChemKgFromPack(); recalculateAndRender(); });
+document.getElementById('orgPackKg').addEventListener('change', () => { syncOrgPackPrice(); recalculateAndRender(); });
+document.getElementById('orgPriceKg').addEventListener('input', () => { syncOrgPackPrice(); recalculateAndRender(); });
+document.getElementById('bioMode').addEventListener('change', () => { updateBioModeUI(); recalculateAndRender(); });
+
+[
+  'enableChem', 'enableBio', 'enableOrg', 'chemFormula',
+  'bioRoundMode', 'fishLiterPerRai', 'fishPackLiter', 'fishPriceLiter',
+  'milkLiterPerRai', 'milkPackLiter', 'milkPriceLiter', 'orgLabel',
+  'docPrefix', 'startDocNo', 'copiesPerFarmer',
+  'groupFilter', 'paidFilter', 'stripPhone', 'hideZeroPrint'
+].forEach(id => {
+  document.getElementById(id).addEventListener('change', recalculateAndRender);
+});
+document.getElementById('searchBox').addEventListener('input', recalculateAndRender);
+
+document.getElementById('checkAllPrint').addEventListener('change', (e) => {
+  const checked = e.target.checked;
+  visibleRows.forEach(r => { if (checked) selectedPrintIds.add(r.id); else selectedPrintIds.delete(r.id); });
+  document.querySelectorAll('.row-print-chk').forEach(c => c.checked = checked);
+  updateTrackerDashboard();
+});
+
+document.getElementById('btnMarkGroupPaid').addEventListener('click', () => {
+  const today = new Date().toISOString().slice(0, 10);
+  visibleRows.forEach(r => { if (r.grandTotal > 0) paidMap[r.key] = today; });
+  savePaidMap(); recalculateAndRender();
+});
+document.getElementById('btnUnmarkGroupPaid').addEventListener('click', () => {
+  visibleRows.forEach(r => { delete paidMap[r.key]; });
+  savePaidMap(); recalculateAndRender();
+});
+
+document.getElementById('btnExportState').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(paidMap, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `RAOT_Paid_Checklist_v9_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+});
+document.getElementById('btnImportState').addEventListener('click', () => document.getElementById('importStateInput').click());
+document.getElementById('importStateInput').addEventListener('change', (e) => {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      paidMap = { ...paidMap, ...JSON.parse(ev.target.result) };
+      savePaidMap(); recalculateAndRender();
+      alert(`นำเข้าประวัติเช็คลิสต์เรียบร้อยแล้ว (${Object.keys(paidMap).length} รายการ)`);
+    } catch (err) { alert('ไฟล์เช็คลิสต์ไม่ถูกต้อง'); }
+  };
+  reader.readAsText(file); e.target.value = '';
+});
+
+document.getElementById('btnExportExcel').addEventListener('click', exportSummaryExcel);
+
+document.getElementById('btnPreview').addEventListener('click', () => {
+  const res = buildForm4HTML();
+  document.getElementById('previewCountText').textContent = `${res.farmerCount} ราย (${res.pageCount} แผ่น A4)`;
+  document.getElementById('previewContainer').innerHTML = res.html;
+  document.getElementById('printArea').innerHTML = res.html;
+  document.getElementById('previewModal').classList.remove('hidden');
+  document.querySelector('.container').classList.add('hidden');
+  window.scrollTo(0, 0);
+});
+document.getElementById('btnClosePreview').addEventListener('click', () => {
+  document.getElementById('previewModal').classList.add('hidden');
+  document.querySelector('.container').classList.remove('hidden');
+});
+document.getElementById('btnPrint').addEventListener('click', () => {
+  const res = buildForm4HTML();
+  document.getElementById('printArea').innerHTML = res.html;
+  window.print();
+});
+
+syncChemPackFromKg();
+syncOrgPackPrice();
+updateBioModeUI();
+</script>
+</body>
+</html>
